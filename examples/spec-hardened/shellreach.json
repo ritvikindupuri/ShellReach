@@ -1,0 +1,26 @@
+{
+  "tool": "shellreach",
+  "version": "0.1.0",
+  "target": "demo/k8s/hardened-agent.yaml:Pod/hardened-agent",
+  "mode": "spec",
+  "started_at": "2026-11-28T20:55:23Z",
+  "summary": {
+    "reach_score": 0,
+    "open_impact_paths": [],
+    "open_impact_count": 0,
+    "impact_paths_total": 6,
+    "severity_counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "findings": 0,
+    "proven": 0
+  },
+  "facts": {},
+  "passed_checks": [
+    "no risky settings declared"
+  ],
+  "findings": []
+}

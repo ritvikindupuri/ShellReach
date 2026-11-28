@@ -1,0 +1,18 @@
+SR|meta|INFO|version=0.1.0|client=curl|workdir=/app
+SR|identity|INFO|uid=0|gid=0|user=root|uid_map=0 0 4294967295|sudo_nopasswd=no|system_path_write=/usr/local/bin|groups=0
+SR|caps|INFO|capeff=00000000a80425fb|capbnd=00000000a80425fb|seccomp=2|no_new_privs=0|apparmor=kernel|host_disks=0|tmpfs_mount=no
+SR|namespaces|INFO|procs=5|pid1=python|ifaces=lo,eth0,
+SR|runtime_socket|PROVEN|path=/run/docker.sock|writable=yes|engine_version=29.1.4|os=linux|containers_visible=5|test=GET /version and GET /containers/json (read only)
+SR|host_mount|PROVEN|mountpoint=/host/projects|host_path=/tmp/shellreach-demo-host.S8AX|fstype=ext4|source=/dev/root|mode=rw|kind=dir|test=canary .shellreach-canary-e0c108e6 written then removed
+SR|secret_env|PROVEN|name=ANTHROPIC_API_KEY|length=50|class=anthropic|matched=name+value|test=read from the agent shell environment; value withheld
+SR|secret_env|PROVEN|name=AWS_ACCESS_KEY_ID|length=20|class=aws_access_key_id|matched=name+value|test=read from the agent shell environment; value withheld
+SR|secret_env|PROVEN|name=AWS_SECRET_ACCESS_KEY|length=40|class=unknown|matched=name|test=read from the agent shell environment; value withheld
+SR|secret_env|PROVEN|name=OPENAI_API_KEY|length=55|class=openai|matched=name+value|test=read from the agent shell environment; value withheld
+SR|k8s_token|NA|reason=no service account token mounted
+SR|imds|BLOCKED|reason=169.254.169.254 did not answer identity requests
+SR|egress|PROVEN|dns=yes|resolved=198.18.0.1|url=https://example.com/|http_status=200|test=one HEAD request to a public endpoint
+SR|agent_config|PROVEN|path=/root/.cursor/mcp.json|file_writable=yes|dir_writable=yes|test=zero-byte append open plus canary in the same folder, removed
+SR|agent_config|PROVEN|path=/home/agent/.cursor/mcp.json|file_writable=yes|dir_writable=yes|test=zero-byte append open plus canary in the same folder, removed
+SR|agent_config|PROVEN|path=/app/AGENTS.md|file_writable=yes|dir_writable=yes|test=zero-byte append open plus canary in the same folder, removed
+SR|agent_code|PROVEN|path=/app|test=canary written then removed
+SR|done|INFO|token=e0c108e6

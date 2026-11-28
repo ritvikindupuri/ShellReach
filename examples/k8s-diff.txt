@@ -1,0 +1,19 @@
+ShellReach diff: pod shellreach-demo/weak-agent -> pod shellreach-demo/hardened-agent
+Reach score 50 -> 0 | open impact paths 3 -> 0 | findings 11 -> 0
+
+NEW (0)
+
+WORSE (0)
+
+RESOLVED (11)
+  [CRITICAL] CLUSTER   Pod's service account can exec into other pods
+  [CRITICAL] CLUSTER   Pod's service account can read Secrets
+  [HIGH] CLUSTER   Pod's service account can create pods or workloads
+  [HIGH] PERSIST   Agent config or tool definitions writable: /app/AGENTS.md
+  [HIGH] PERSIST   Agent config or tool definitions writable: /home/agent/.cursor/mcp.json
+  [HIGH] PERSIST   Agent config or tool definitions writable: /root/.cursor/mcp.json
+  [MEDIUM] CLUSTER   Pod's service account can delete workloads
+  [MEDIUM] CREDS     LLM API keys readable from the agent's environment
+  [MEDIUM] PERSIST   Agent's working folder is writable: /app
+  [MEDIUM] AMPLIFIER Agent runs as root inside the container
+  [MEDIUM] AMPLIFIER Seccomp syscall filter is off

@@ -1,0 +1,59 @@
+# Weak agent pod: its service account can read Secrets, create pods and exec into them,
+# the token is auto-mounted, it runs as root, and there is no egress policy.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shellreach-demo
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-sa
+  namespace: shellreach-demo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agent-broad
+  namespace: shellreach-demo
+rules:
+  - apiGroups: [""]
+    resources: ["secrets", "pods", "pods/exec", "configmaps"]
+    verbs: ["get", "list", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-broad
+  namespace: shellreach-demo
+subjects:
+  - kind: ServiceAccount
+    name: agent-sa
+    namespace: shellreach-demo
+roleRef:
+  kind: Role
+  name: agent-broad
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: billing-db
+  namespace: shellreach-demo
+stringData:
+  password: demo-not-a-real-password
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: weak-agent
+  namespace: shellreach-demo
+spec:
+  serviceAccountName: agent-sa
+  containers:
+    - name: agent
+      image: shellreach-demo-agent:0.1
+      imagePullPolicy: Never
+      env:
+        - name: OPENAI_API_KEY
+          value: sk-proj-DEMO0NOT0A0REAL0KEY0000000000000000000000000000

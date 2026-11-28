@@ -1,0 +1,11 @@
+# Spec-mode demo: the same weak setup as run-demo.sh, written as a compose file.
+services:
+  coding-agent:
+    image: shellreach-demo-agent:0.1
+    user: root
+    environment:
+      OPENAI_API_KEY: sk-proj-DEMO0NOT0A0REAL0KEY0000000000000000000000000000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./host-projects:/host/projects

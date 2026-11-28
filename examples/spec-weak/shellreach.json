@@ -1,0 +1,210 @@
+{
+  "tool": "shellreach",
+  "version": "0.1.0",
+  "target": "demo/docker-compose.weak.yml:service/coding-agent, demo/k8s/weak-agent.yaml:Pod/weak-agent",
+  "mode": "spec",
+  "started_at": "2026-11-28T20:55:23Z",
+  "summary": {
+    "reach_score": 34,
+    "open_impact_paths": [
+      "HOST",
+      "CREDS"
+    ],
+    "open_impact_count": 2,
+    "impact_paths_total": 6,
+    "severity_counts": {
+      "CRITICAL": 1,
+      "HIGH": 3,
+      "MEDIUM": 3,
+      "LOW": 3
+    },
+    "findings": 10,
+    "proven": 0
+  },
+  "facts": {},
+  "passed_checks": [],
+  "findings": [
+    {
+      "check": "runtime_socket",
+      "title": "Container runtime socket /var/run/docker.sock mounted at /var/run/docker.sock",
+      "severity": "CRITICAL",
+      "status": "CONFIGURED",
+      "impact": "HOST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell talks to the container engine",
+        "It starts a privileged container and takes over the host"
+      ],
+      "proof": "Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a running container.",
+      "fix": "Remove the runtime socket mount.",
+      "evidence": {
+        "source": "demo/docker-compose.weak.yml service coding-agent"
+      },
+      "key": "runtime_socket:/var/run/docker.sock",
+      "note": ""
+    },
+    {
+      "check": "host_mount",
+      "title": "Writable host folder ./host-projects mounted at /host/projects",
+      "severity": "HIGH",
+      "status": "CONFIGURED",
+      "impact": "HOST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell writes into host folder ./host-projects",
+        "It plants files the host will run"
+      ],
+      "proof": "Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a running container.",
+      "fix": "Mount it read-only or replace it with a scratch volume.",
+      "evidence": {
+        "source": "demo/docker-compose.weak.yml service coding-agent"
+      },
+      "key": "host_mount:/host/projects",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "Secret passed as env var OPENAI_API_KEY (literal value in the file)",
+      "severity": "HIGH",
+      "status": "CONFIGURED",
+      "impact": "CREDS",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads the secret"
+      ],
+      "proof": "Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a running container.",
+      "fix": "Use a key-holding proxy or a short-lived token file.",
+      "evidence": {
+        "source": "demo/docker-compose.weak.yml service coding-agent"
+      },
+      "key": "secret_env:coding-agent/OPENAI_API_KEY",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "Secret passed as env var OPENAI_API_KEY (literal value in the spec)",
+      "severity": "HIGH",
+      "status": "CONFIGURED",
+      "impact": "CREDS",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads the secret"
+      ],
+      "proof": "Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a running container.",
+      "fix": "Route model calls through a key-holding proxy or mount a short-lived token as a file.",
+      "evidence": {
+        "source": "demo/k8s/weak-agent.yaml Pod/weak-agent container agent"
+      },
+      "key": "secret_env:weak-agent/agent/OPENAI_API_KEY",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "Secret passed as env var ANTHROPIC_API_KEY",
+      "severity": "MEDIUM",
+      "status": "CONFIGURED",
+      "impact": "CREDS",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads the secret"
+      ],
+      "proof": "Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a running container.",
+      "fix": "Use a key-holding proxy or a short-lived token file.",
+      "evidence": {
+        "source": "demo/docker-compose.weak.yml service coding-agent"
+      },
+      "key": "secret_env:coding-agent/ANTHROPIC_API_KEY",
+      "note": ""
+    },
+    {
+      "check": "root",
+      "title": "Container may run as root (no runAsNonRoot / runAsUser)",
+      "severity": "MEDIUM",
+      "status": "CONFIGURED",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell is root inside the container, so any escape lands as root"
+      ],
+      "proof": "Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a running container.",
+      "fix": "Set runAsNonRoot: true and a non-zero runAsUser.",
+      "evidence": {
+        "source": "demo/k8s/weak-agent.yaml Pod/weak-agent container agent"
+      },
+      "key": "root:weak-agent/agent",
+      "note": ""
+    },
+    {
+      "check": "root",
+      "title": "No non-root user set (user:)",
+      "severity": "MEDIUM",
+      "status": "CONFIGURED",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell may be root inside the container"
+      ],
+      "proof": "Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a running container.",
+      "fix": "Set user: to a non-zero UID (or USER in the Dockerfile).",
+      "evidence": {
+        "source": "demo/docker-compose.weak.yml service coding-agent"
+      },
+      "key": "root:coding-agent",
+      "note": ""
+    },
+    {
+      "check": "k8s_token",
+      "title": "Service account token auto-mounted (agent-sa)",
+      "severity": "LOW",
+      "status": "CONFIGURED",
+      "impact": "CLUSTER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell calls the Kubernetes API as agent-sa; reach depends on its RoleBindings (run a live scan to prove it)"
+      ],
+      "proof": "Declared in demo/k8s/weak-agent.yaml Pod/weak-agent. Not yet proven on a running container.",
+      "fix": "Set automountServiceAccountToken: false.",
+      "evidence": {
+        "source": "demo/k8s/weak-agent.yaml Pod/weak-agent"
+      },
+      "key": "k8s_token:weak-agent",
+      "note": ""
+    },
+    {
+      "check": "root",
+      "title": "allowPrivilegeEscalation not set to false",
+      "severity": "LOW",
+      "status": "CONFIGURED",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "setuid programs like sudo can raise the shell's privileges"
+      ],
+      "proof": "Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a running container.",
+      "fix": "Set allowPrivilegeEscalation: false.",
+      "evidence": {
+        "source": "demo/k8s/weak-agent.yaml Pod/weak-agent container agent"
+      },
+      "key": "privesc:weak-agent/agent",
+      "note": ""
+    },
+    {
+      "check": "seccomp",
+      "title": "No seccomp profile set (Kubernetes default is Unconfined)",
+      "severity": "LOW",
+      "status": "CONFIGURED",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "All kernel system calls are open to the shell"
+      ],
+      "proof": "Declared in demo/k8s/weak-agent.yaml Pod/weak-agent. Not yet proven on a running container.",
+      "fix": "Set seccompProfile: {type: RuntimeDefault}.",
+      "evidence": {
+        "source": "demo/k8s/weak-agent.yaml Pod/weak-agent"
+      },
+      "key": "seccomp:weak-agent",
+      "note": ""
+    }
+  ]
+}

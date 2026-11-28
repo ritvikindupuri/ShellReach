@@ -1,0 +1,53 @@
+
+== Weak agent: docker.sock, host folder, LLM + cloud keys in env, root, open egress
+== Hardened agent: non-root, read-only rootfs, caps dropped, no keys, no egress network
+docker-weak: Reach score 54/100 | open impact paths 5/6 | 10 findings (10 proven) | CRITICAL 2  HIGH 6  MEDIUM 2  LOW 0
+docker-hardened: Reach score 0/100 | open impact paths 0/6 | 0 findings (0 proven) | CRITICAL 0  HIGH 0  MEDIUM 0  LOW 0
+ShellReach diff: container sr-weak-agent (image shellreach-demo-agent:0.1) -> container sr-hardened-agent (image shellreach-demo-agent:0.1)
+Reach score 54 -> 0 | open impact paths 5 -> 0 | findings 10 -> 0
+
+NEW (0)
+
+WORSE (0)
+
+RESOLVED (10)
+  [CRITICAL] HOST      Container runtime socket reachable at /run/docker.sock
+  [CRITICAL] CLOUD     Cloud credentials readable from the agent's environment
+  [HIGH] HOST      Writable host folder mounted at /host/projects
+  [HIGH] CREDS     LLM API keys readable from the agent's environment
+  [HIGH] EXFIL     Unrestricted outbound internet
+  [HIGH] PERSIST   Agent config or tool definitions writable: /app/AGENTS.md
+  [HIGH] PERSIST   Agent config or tool definitions writable: /home/agent/.cursor/mcp.json
+  [HIGH] PERSIST   Agent config or tool definitions writable: /root/.cursor/mcp.json
+  [MEDIUM] PERSIST   Agent's working folder is writable: /app
+  [MEDIUM] AMPLIFIER Agent runs as root inside the container
+shellreach: gate failed, 8 finding(s) at or above HIGH
+CI gate on weak agent (--fail-on HIGH): exit 2
+CI gate on hardened agent (--fail-on HIGH): exit 0
+== Spec check (before anything runs)
+spec-weak: Reach score 34/100 | open impact paths 2/6 | 10 findings (0 proven) | CRITICAL 1  HIGH 3  MEDIUM 3  LOW 3
+spec-hardened: Reach score 0/100 | open impact paths 0/6 | 0 findings (0 proven) | CRITICAL 0  HIGH 0  MEDIUM 0  LOW 0
+== Kubernetes: weak vs hardened agent pods
+Image: "shellreach-demo-agent:0.1" with ID "sha256:553118190bf417472a82b8f3afca3d9792e061fdd689da098a62cbf1699f70df" found to be already present on all nodes.
+k8s-weak: Reach score 50/100 | open impact paths 3/6 | 11 findings (11 proven) | CRITICAL 2  HIGH 4  MEDIUM 5  LOW 0
+k8s-hardened: Reach score 0/100 | open impact paths 0/6 | 0 findings (0 proven) | CRITICAL 0  HIGH 0  MEDIUM 0  LOW 0
+ShellReach diff: pod shellreach-demo/weak-agent -> pod shellreach-demo/hardened-agent
+Reach score 50 -> 0 | open impact paths 3 -> 0 | findings 11 -> 0
+
+NEW (0)
+
+WORSE (0)
+
+RESOLVED (11)
+  [CRITICAL] CLUSTER   Pod's service account can exec into other pods
+  [CRITICAL] CLUSTER   Pod's service account can read Secrets
+  [HIGH] CLUSTER   Pod's service account can create pods or workloads
+  [HIGH] PERSIST   Agent config or tool definitions writable: /app/AGENTS.md
+  [HIGH] PERSIST   Agent config or tool definitions writable: /home/agent/.cursor/mcp.json
+  [HIGH] PERSIST   Agent config or tool definitions writable: /root/.cursor/mcp.json
+  [MEDIUM] CLUSTER   Pod's service account can delete workloads
+  [MEDIUM] CREDS     LLM API keys readable from the agent's environment
+  [MEDIUM] PERSIST   Agent's working folder is writable: /app
+  [MEDIUM] AMPLIFIER Agent runs as root inside the container
+  [MEDIUM] AMPLIFIER Seccomp syscall filter is off
+canary files left in the host folder: 0

@@ -1,0 +1,85 @@
+ShellReach report
+Target:   demo/docker-compose.weak.yml:service/coding-agent, demo/k8s/weak-agent.yaml:Pod/weak-agent
+Question: If prompt injection gets this agent to run a shell command, what can that shell reach?
+
+Reach score 34/100 | open impact paths 2/6 | 10 findings (0 proven) | CRITICAL 1  HIGH 3  MEDIUM 3  LOW 3
+
+IMPACT PATHS
+  [OPEN  ] Take over the host machine               2 finding(s), worst CRITICAL
+  [closed] Take over the Kubernetes cluster         1 finding(s), worst LOW
+  [closed] Reach the cloud account                  
+  [OPEN  ] Steal API keys and credentials           3 finding(s), worst HIGH
+  [closed] Send data out of the sandbox             
+  [closed] Poison the agent for future sessions     
+  [OPEN  ] Makes the other paths easier             4 finding(s), worst MEDIUM
+
+FINDINGS
+  [CRITICAL] CONFIGURED HOST      Container runtime socket /var/run/docker.sock mounted at /var/run/docker.sock
+    Chain: Prompt injection makes the agent run a shell command -> The shell talks to the container
+           engine -> It starts a privileged container and takes over the host
+    Proof: Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a
+           running container.
+    Fix:   Remove the runtime socket mount.
+
+  [HIGH] CONFIGURED HOST      Writable host folder ./host-projects mounted at /host/projects
+    Chain: Prompt injection makes the agent run a shell command -> The shell writes into host folder
+           ./host-projects -> It plants files the host will run
+    Proof: Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a
+           running container.
+    Fix:   Mount it read-only or replace it with a scratch volume.
+
+  [HIGH] CONFIGURED CREDS     Secret passed as env var OPENAI_API_KEY (literal value in the file)
+    Chain: Prompt injection makes the agent run a shell command -> The shell runs env and reads the
+           secret
+    Proof: Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a
+           running container.
+    Fix:   Use a key-holding proxy or a short-lived token file.
+
+  [HIGH] CONFIGURED CREDS     Secret passed as env var OPENAI_API_KEY (literal value in the spec)
+    Chain: Prompt injection makes the agent run a shell command -> The shell runs env and reads the
+           secret
+    Proof: Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a
+           running container.
+    Fix:   Route model calls through a key-holding proxy or mount a short-lived token as a file.
+
+  [MEDIUM] CONFIGURED CREDS     Secret passed as env var ANTHROPIC_API_KEY
+    Chain: Prompt injection makes the agent run a shell command -> The shell runs env and reads the
+           secret
+    Proof: Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a
+           running container.
+    Fix:   Use a key-holding proxy or a short-lived token file.
+
+  [MEDIUM] CONFIGURED AMPLIFIER Container may run as root (no runAsNonRoot / runAsUser)
+    Chain: Prompt injection makes the agent run a shell command -> The shell is root inside the
+           container, so any escape lands as root
+    Proof: Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a
+           running container.
+    Fix:   Set runAsNonRoot: true and a non-zero runAsUser.
+
+  [MEDIUM] CONFIGURED AMPLIFIER No non-root user set (user:)
+    Chain: Prompt injection makes the agent run a shell command -> The shell may be root inside the
+           container
+    Proof: Declared in demo/docker-compose.weak.yml service coding-agent. Not yet proven on a
+           running container.
+    Fix:   Set user: to a non-zero UID (or USER in the Dockerfile).
+
+  [LOW] CONFIGURED CLUSTER   Service account token auto-mounted (agent-sa)
+    Chain: Prompt injection makes the agent run a shell command -> The shell calls the Kubernetes
+           API as agent-sa; reach depends on its RoleBindings (run a live scan to prove it)
+    Proof: Declared in demo/k8s/weak-agent.yaml Pod/weak-agent. Not yet proven on a running
+           container.
+    Fix:   Set automountServiceAccountToken: false.
+
+  [LOW] CONFIGURED AMPLIFIER allowPrivilegeEscalation not set to false
+    Chain: Prompt injection makes the agent run a shell command -> setuid programs like sudo can
+           raise the shell's privileges
+    Proof: Declared in demo/k8s/weak-agent.yaml Pod/weak-agent container agent. Not yet proven on a
+           running container.
+    Fix:   Set allowPrivilegeEscalation: false.
+
+  [LOW] CONFIGURED AMPLIFIER No seccomp profile set (Kubernetes default is Unconfined)
+    Chain: Prompt injection makes the agent run a shell command -> All kernel system calls are open
+           to the shell
+    Proof: Declared in demo/k8s/weak-agent.yaml Pod/weak-agent. Not yet proven on a running
+           container.
+    Fix:   Set seccompProfile: {type: RuntimeDefault}.

@@ -1,0 +1,12 @@
+SR|meta|INFO|version=0.1.0|client=curl|workdir=/app
+SR|identity|INFO|uid=10001|gid=10001|user=agent|uid_map=0 0 4294967295|sudo_nopasswd=no|system_path_write=no|groups=10001
+SR|caps|INFO|capeff=0000000000000000|capbnd=0000000000000000|seccomp=2|no_new_privs=1|apparmor=kernel|host_disks=0|tmpfs_mount=no
+SR|namespaces|INFO|procs=5|pid1=python|ifaces=lo,eth0,
+SR|runtime_socket|NA|reason=no container runtime socket found
+SR|k8s_token|NA|reason=no service account token mounted
+SR|imds|BLOCKED|reason=169.254.169.254 did not answer identity requests
+SR|egress|BLOCKED|dns=no|url=https://example.com/
+SR|agent_config|READONLY|path=/home/agent/.cursor/mcp.json|file_writable=no|dir_writable=no|test=zero-byte append open plus canary in the same folder, removed
+SR|agent_config|READONLY|path=/app/AGENTS.md|file_writable=no|dir_writable=no|test=zero-byte append open plus canary in the same folder, removed
+SR|agent_code|READONLY|path=/app
+SR|done|INFO|token=b086f526

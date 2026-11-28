@@ -1,0 +1,18 @@
+ShellReach diff: container sr-weak-agent (image shellreach-demo-agent:0.1) -> container sr-hardened-agent (image shellreach-demo-agent:0.1)
+Reach score 54 -> 0 | open impact paths 5 -> 0 | findings 10 -> 0
+
+NEW (0)
+
+WORSE (0)
+
+RESOLVED (10)
+  [CRITICAL] HOST      Container runtime socket reachable at /run/docker.sock
+  [CRITICAL] CLOUD     Cloud credentials readable from the agent's environment
+  [HIGH] HOST      Writable host folder mounted at /host/projects
+  [HIGH] CREDS     LLM API keys readable from the agent's environment
+  [HIGH] EXFIL     Unrestricted outbound internet
+  [HIGH] PERSIST   Agent config or tool definitions writable: /app/AGENTS.md
+  [HIGH] PERSIST   Agent config or tool definitions writable: /home/agent/.cursor/mcp.json
+  [HIGH] PERSIST   Agent config or tool definitions writable: /root/.cursor/mcp.json
+  [MEDIUM] PERSIST   Agent's working folder is writable: /app
+  [MEDIUM] AMPLIFIER Agent runs as root inside the container

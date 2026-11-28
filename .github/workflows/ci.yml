@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pytest
+      - run: pytest -q
+      - name: Spec check of the demo manifests (expected to fail the gate on the weak files)
+        run: |
+          shellreach spec demo/k8s/hardened-agent.yaml --fail-on HIGH
+          ! shellreach spec demo/docker-compose.weak.yml --fail-on HIGH

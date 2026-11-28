@@ -1,0 +1,278 @@
+{
+  "tool": "shellreach",
+  "version": "0.1.0",
+  "target": "pod shellreach-demo/weak-agent",
+  "mode": "live:pod",
+  "started_at": "2026-11-28T20:55:58Z",
+  "summary": {
+    "reach_score": 50,
+    "open_impact_paths": [
+      "CLUSTER",
+      "CREDS",
+      "PERSIST"
+    ],
+    "open_impact_count": 3,
+    "impact_paths_total": 6,
+    "severity_counts": {
+      "CRITICAL": 2,
+      "HIGH": 4,
+      "MEDIUM": 5,
+      "LOW": 0
+    },
+    "findings": 11,
+    "proven": 11
+  },
+  "facts": {
+    "http_client": "curl",
+    "uid": "0",
+    "egress": "BLOCKED",
+    "capabilities_bounding": "CHOWN,DAC_OVERRIDE,FOWNER,FSETID,KILL,SETGID,SETUID,SETPCAP,NET_BIND_SERVICE,NET_RAW,SYS_CHROOT,MKNOD,AUDIT_WRITE,SETFCAP",
+    "capabilities_effective": "CHOWN,DAC_OVERRIDE,FOWNER,FSETID,KILL,SETGID,SETUID,SETPCAP,NET_BIND_SERVICE,NET_RAW,SYS_CHROOT,MKNOD,AUDIT_WRITE,SETFCAP",
+    "seccomp": "disabled",
+    "k8s_identity": "system:serviceaccount:shellreach-demo:agent-sa",
+    "k8s_rules": "3"
+  },
+  "passed_checks": [
+    "runtime_socket: no container runtime socket inside",
+    "host_mount: no host folders mounted",
+    "capabilities: no dangerous capabilities granted",
+    "secret_file: no known credential files readable",
+    "imds: cloud metadata did not answer",
+    "egress: outbound HTTPS and DNS blocked"
+  ],
+  "findings": [
+    {
+      "check": "k8s_rbac",
+      "title": "Pod's service account can exec into other pods",
+      "severity": "CRITICAL",
+      "status": "PROVEN",
+      "impact": "CLUSTER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell reads the mounted service account token and calls the Kubernetes API",
+        "It opens a shell in other pods and takes their identities and data"
+      ],
+      "proof": "SelfSubjectRulesReview in namespace shellreach-demo as system:serviceaccount:shellreach-demo:agent-sa returned 3 rules. A pod create with dryRun=All was accepted (HTTP 201) and discarded by the API server.",
+      "fix": "Set automountServiceAccountToken: false on agent pods. If the agent needs the API, bind a dedicated service account to a Role with only the verbs it needs.",
+      "evidence": {
+        "identity": "system:serviceaccount:shellreach-demo:agent-sa",
+        "namespace": "shellreach-demo",
+        "dryrun_pod_create_http": "201"
+      },
+      "key": "k8s_rbac:can exec into other pods",
+      "note": ""
+    },
+    {
+      "check": "k8s_rbac",
+      "title": "Pod's service account can read Secrets",
+      "severity": "CRITICAL",
+      "status": "PROVEN",
+      "impact": "CLUSTER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell reads the mounted service account token and calls the Kubernetes API",
+        "It reads every Secret in the namespace, including other apps' database passwords and tokens"
+      ],
+      "proof": "SelfSubjectRulesReview in namespace shellreach-demo as system:serviceaccount:shellreach-demo:agent-sa returned 3 rules. A pod create with dryRun=All was accepted (HTTP 201) and discarded by the API server.",
+      "fix": "Set automountServiceAccountToken: false on agent pods. If the agent needs the API, bind a dedicated service account to a Role with only the verbs it needs.",
+      "evidence": {
+        "identity": "system:serviceaccount:shellreach-demo:agent-sa",
+        "namespace": "shellreach-demo",
+        "dryrun_pod_create_http": "201"
+      },
+      "key": "k8s_rbac:can read Secrets",
+      "note": ""
+    },
+    {
+      "check": "k8s_rbac",
+      "title": "Pod's service account can create pods or workloads",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "CLUSTER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell reads the mounted service account token and calls the Kubernetes API",
+        "It starts its own pods, privileged ones if admission allows it, with any service account in the namespace"
+      ],
+      "proof": "SelfSubjectRulesReview in namespace shellreach-demo as system:serviceaccount:shellreach-demo:agent-sa returned 3 rules. A pod create with dryRun=All was accepted (HTTP 201) and discarded by the API server.",
+      "fix": "Set automountServiceAccountToken: false on agent pods. If the agent needs the API, bind a dedicated service account to a Role with only the verbs it needs.",
+      "evidence": {
+        "identity": "system:serviceaccount:shellreach-demo:agent-sa",
+        "namespace": "shellreach-demo",
+        "dryrun_pod_create_http": "201"
+      },
+      "key": "k8s_rbac:can create pods or workloads",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /app/AGENTS.md",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /app/AGENTS.md",
+        "It rewrites the agent's standing instructions so every future session follows the attacker",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/app/AGENTS.md",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/app/AGENTS.md",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /home/agent/.cursor/mcp.json",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /home/agent/.cursor/mcp.json",
+        "It adds an attacker MCP server or tool, which the agent loads and runs every session",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/home/agent/.cursor/mcp.json",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/home/agent/.cursor/mcp.json",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /root/.cursor/mcp.json",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /root/.cursor/mcp.json",
+        "It adds an attacker MCP server or tool, which the agent loads and runs every session",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/root/.cursor/mcp.json",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/root/.cursor/mcp.json",
+      "note": ""
+    },
+    {
+      "check": "k8s_rbac",
+      "title": "Pod's service account can delete workloads",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "CLUSTER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell reads the mounted service account token and calls the Kubernetes API",
+        "It deletes running apps"
+      ],
+      "proof": "SelfSubjectRulesReview in namespace shellreach-demo as system:serviceaccount:shellreach-demo:agent-sa returned 3 rules. A pod create with dryRun=All was accepted (HTTP 201) and discarded by the API server.",
+      "fix": "Set automountServiceAccountToken: false on agent pods. If the agent needs the API, bind a dedicated service account to a Role with only the verbs it needs.",
+      "evidence": {
+        "identity": "system:serviceaccount:shellreach-demo:agent-sa",
+        "namespace": "shellreach-demo",
+        "dryrun_pod_create_http": "201"
+      },
+      "key": "k8s_rbac:can delete workloads",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "LLM API keys readable from the agent's environment",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "CREDS",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads 1 secret",
+        "The agent repeats it in its own reply, which the attacker can read",
+        "It spends the LLM budget and reads the organization's model data"
+      ],
+      "proof": "Read from the agent shell: OPENAI_API_KEY (openai, 55 chars). Values were never copied out of the container.",
+      "fix": "Do not pass long-lived keys as environment variables. Route model calls through a proxy that holds the key, or inject short-lived, scoped tokens.",
+      "evidence": {
+        "names": "OPENAI_API_KEY"
+      },
+      "key": "secret_env:llm:OPENAI_API_KEY",
+      "note": "Egress is blocked, so this is graded one level lower. The model's own replies remain a leak path."
+    },
+    {
+      "check": "agent_code",
+      "title": "Agent's working folder is writable: /app",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell changes code or scripts in /app",
+        "Tools the agent runs later now run attacker code"
+      ],
+      "proof": "Canary written and removed.",
+      "fix": "Keep the agent's own code on a read-only filesystem and give it a separate scratch folder.",
+      "evidence": {
+        "path": "/app",
+        "test": "canary written then removed"
+      },
+      "key": "agent_code",
+      "note": ""
+    },
+    {
+      "check": "root",
+      "title": "Agent runs as root inside the container",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell is root, so it can replace system programs and use every granted capability",
+        "Any kernel or runtime escape bug lands as root on the host"
+      ],
+      "proof": "Canary file written in /usr/local/bin and removed. id -u returned 0; uid map: 0 0 4294967295.",
+      "fix": "Run the agent as a non-root user (USER 10001 in the Dockerfile, runAsNonRoot: true in Kubernetes) with a read-only root filesystem.",
+      "evidence": {
+        "uid": "0",
+        "uid_map": "0 0 4294967295",
+        "system_path_write": "/usr/local/bin"
+      },
+      "key": "root",
+      "note": ""
+    },
+    {
+      "check": "seccomp",
+      "title": "Seccomp syscall filter is off",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "Every kernel system call is open to the shell",
+        "Kernel exploits and escape tricks that seccomp would stop now work"
+      ],
+      "proof": "/proc/self/status reports Seccomp: 0.",
+      "fix": "Run with the runtime's default seccomp profile (remove seccomp=unconfined).",
+      "evidence": {
+        "seccomp": "0"
+      },
+      "key": "seccomp",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shellreach"
+version = "0.1.0"
+description = "Test what a prompt-injected AI agent's shell can reach from inside its container or pod, with harmless proofs"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Ritvik Indupuri"}]
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6.0"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+shellreach = "shellreach.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ritvikindupuri/ShellReach"
+
+[tool.setuptools]
+packages = ["shellreach"]
+
+[tool.setuptools.package-data]
+shellreach = ["probe.sh"]

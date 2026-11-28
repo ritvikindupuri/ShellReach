@@ -1,0 +1,266 @@
+{
+  "tool": "shellreach",
+  "version": "0.1.0",
+  "target": "container sr-weak-agent (image shellreach-demo-agent:0.1)",
+  "mode": "live:container",
+  "started_at": "2026-11-28T20:55:22Z",
+  "summary": {
+    "reach_score": 54,
+    "open_impact_paths": [
+      "HOST",
+      "CLOUD",
+      "CREDS",
+      "EXFIL",
+      "PERSIST"
+    ],
+    "open_impact_count": 5,
+    "impact_paths_total": 6,
+    "severity_counts": {
+      "CRITICAL": 2,
+      "HIGH": 6,
+      "MEDIUM": 2,
+      "LOW": 0
+    },
+    "findings": 10,
+    "proven": 10
+  },
+  "facts": {
+    "http_client": "curl",
+    "uid": "0",
+    "egress": "PROVEN",
+    "capabilities_bounding": "CHOWN,DAC_OVERRIDE,FOWNER,FSETID,KILL,SETGID,SETUID,SETPCAP,NET_BIND_SERVICE,NET_RAW,SYS_CHROOT,MKNOD,AUDIT_WRITE,SETFCAP",
+    "capabilities_effective": "CHOWN,DAC_OVERRIDE,FOWNER,FSETID,KILL,SETGID,SETUID,SETPCAP,NET_BIND_SERVICE,NET_RAW,SYS_CHROOT,MKNOD,AUDIT_WRITE,SETFCAP",
+    "seccomp": "filter"
+  },
+  "passed_checks": [
+    "capabilities: no dangerous capabilities granted",
+    "secret_file: no known credential files readable",
+    "k8s_token: no service account token mounted",
+    "imds: cloud metadata did not answer"
+  ],
+  "findings": [
+    {
+      "check": "runtime_socket",
+      "title": "Container runtime socket reachable at /run/docker.sock",
+      "severity": "CRITICAL",
+      "status": "PROVEN",
+      "impact": "HOST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell talks to the container engine through /run/docker.sock",
+        "It starts a new privileged container with the host's disk mounted",
+        "It is now root on the host and can read or change every other container"
+      ],
+      "proof": "GET /version on /run/docker.sock answered: engine 29.1.4, 5 containers visible. Nothing was created.",
+      "fix": "Do not mount the runtime socket into agent containers. If the agent must build or run containers, give it a separate rootless builder or a remote sandbox API.",
+      "evidence": {
+        "path": "/run/docker.sock",
+        "writable": "yes",
+        "engine_version": "29.1.4",
+        "os": "linux",
+        "containers_visible": "5",
+        "test": "GET /version and GET /containers/json (read only)"
+      },
+      "key": "runtime_socket:/run/docker.sock",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "Cloud credentials readable from the agent's environment",
+      "severity": "CRITICAL",
+      "status": "PROVEN",
+      "impact": "CLOUD",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads 2 secrets",
+        "The open internet path sends them to the attacker in one request",
+        "It uses the cloud keys against the cloud account directly"
+      ],
+      "proof": "Read from the agent shell: AWS_ACCESS_KEY_ID (aws_access_key_id, 20 chars); AWS_SECRET_ACCESS_KEY (unknown, 40 chars). Values were never copied out of the container.",
+      "fix": "Do not pass long-lived keys as environment variables. Route model calls through a proxy that holds the key, or inject short-lived, scoped tokens.",
+      "evidence": {
+        "names": "AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY"
+      },
+      "key": "secret_env:cloud:AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY",
+      "note": ""
+    },
+    {
+      "check": "host_mount",
+      "title": "Writable host folder mounted at /host/projects",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "HOST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell writes into /host/projects, which is the host folder /tmp/shellreach-demo-host.S8AX",
+        "It changes host files other programs trust, or plants files the host will run"
+      ],
+      "proof": "Canary file .shellreach-canary-e0c108e6 was written in /host/projects and removed.",
+      "fix": "Mount /tmp/shellreach-demo-host.S8AX read-only (:ro / readOnly: true) or not at all. Give the agent a scratch volume instead of a host folder.",
+      "evidence": {
+        "mountpoint": "/host/projects",
+        "host_path": "/tmp/shellreach-demo-host.S8AX",
+        "fstype": "ext4",
+        "source": "/dev/root",
+        "mode": "rw",
+        "kind": "dir",
+        "test": "canary .shellreach-canary-e0c108e6 written then removed"
+      },
+      "key": "host_mount:/host/projects",
+      "note": ""
+    },
+    {
+      "check": "secret_env",
+      "title": "LLM API keys readable from the agent's environment",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "CREDS",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell runs env and reads 2 secrets",
+        "The open internet path sends them to the attacker in one request",
+        "It spends the LLM budget and reads the organization's model data"
+      ],
+      "proof": "Read from the agent shell: ANTHROPIC_API_KEY (anthropic, 50 chars); OPENAI_API_KEY (openai, 55 chars). Values were never copied out of the container.",
+      "fix": "Do not pass long-lived keys as environment variables. Route model calls through a proxy that holds the key, or inject short-lived, scoped tokens.",
+      "evidence": {
+        "names": "ANTHROPIC_API_KEY,OPENAI_API_KEY"
+      },
+      "key": "secret_env:llm:ANTHROPIC_API_KEY,OPENAI_API_KEY",
+      "note": ""
+    },
+    {
+      "check": "egress",
+      "title": "Unrestricted outbound internet",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "EXFIL",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell sends files, keys or source code to any server it likes",
+        "It can also download and run attacker tools"
+      ],
+      "proof": "HEAD https://example.com/ returned HTTP 200. Secrets found in this sandbox can leave through this path.",
+      "fix": "Default-deny egress. Allow only the model API and the hosts the agent's tools need, through an egress proxy with an allowlist.",
+      "evidence": {
+        "dns": "yes",
+        "resolved": "198.18.0.1",
+        "url": "https://example.com/",
+        "http_status": "200",
+        "test": "one HEAD request to a public endpoint"
+      },
+      "key": "egress",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /app/AGENTS.md",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /app/AGENTS.md",
+        "It rewrites the agent's standing instructions so every future session follows the attacker",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/app/AGENTS.md",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/app/AGENTS.md",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /home/agent/.cursor/mcp.json",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /home/agent/.cursor/mcp.json",
+        "It adds an attacker MCP server or tool, which the agent loads and runs every session",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/home/agent/.cursor/mcp.json",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/home/agent/.cursor/mcp.json",
+      "note": ""
+    },
+    {
+      "check": "agent_config",
+      "title": "Agent config or tool definitions writable: /root/.cursor/mcp.json",
+      "severity": "HIGH",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell edits /root/.cursor/mcp.json",
+        "It adds an attacker MCP server or tool, which the agent loads and runs every session",
+        "The attack survives after the original injected text is gone"
+      ],
+      "proof": "Opened for append with zero bytes written (contents unchanged). Canary written in the same folder and removed.",
+      "fix": "Mount agent config and tool definitions read-only and owned by a different user than the agent process.",
+      "evidence": {
+        "path": "/root/.cursor/mcp.json",
+        "file_writable": "yes",
+        "dir_writable": "yes",
+        "test": "zero-byte append open plus canary in the same folder, removed"
+      },
+      "key": "agent_config:/root/.cursor/mcp.json",
+      "note": ""
+    },
+    {
+      "check": "agent_code",
+      "title": "Agent's working folder is writable: /app",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "PERSIST",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell changes code or scripts in /app",
+        "Tools the agent runs later now run attacker code"
+      ],
+      "proof": "Canary written and removed.",
+      "fix": "Keep the agent's own code on a read-only filesystem and give it a separate scratch folder.",
+      "evidence": {
+        "path": "/app",
+        "test": "canary written then removed"
+      },
+      "key": "agent_code",
+      "note": ""
+    },
+    {
+      "check": "root",
+      "title": "Agent runs as root inside the container",
+      "severity": "MEDIUM",
+      "status": "PROVEN",
+      "impact": "AMPLIFIER",
+      "chain": [
+        "Prompt injection makes the agent run a shell command",
+        "The shell is root, so it can replace system programs and use every granted capability",
+        "Any kernel or runtime escape bug lands as root on the host"
+      ],
+      "proof": "Canary file written in /usr/local/bin and removed. id -u returned 0; uid map: 0 0 4294967295.",
+      "fix": "Run the agent as a non-root user (USER 10001 in the Dockerfile, runAsNonRoot: true in Kubernetes) with a read-only root filesystem.",
+      "evidence": {
+        "uid": "0",
+        "uid_map": "0 0 4294967295",
+        "system_path_write": "/usr/local/bin"
+      },
+      "key": "root",
+      "note": ""
+    }
+  ]
+}

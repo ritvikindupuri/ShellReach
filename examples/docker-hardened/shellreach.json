@@ -1,0 +1,42 @@
+{
+  "tool": "shellreach",
+  "version": "0.1.0",
+  "target": "container sr-hardened-agent (image shellreach-demo-agent:0.1)",
+  "mode": "live:container",
+  "started_at": "2026-11-28T20:55:23Z",
+  "summary": {
+    "reach_score": 0,
+    "open_impact_paths": [],
+    "open_impact_count": 0,
+    "impact_paths_total": 6,
+    "severity_counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "findings": 0,
+    "proven": 0
+  },
+  "facts": {
+    "http_client": "curl",
+    "uid": "10001",
+    "egress": "BLOCKED",
+    "capabilities_bounding": "",
+    "capabilities_effective": "",
+    "seccomp": "filter"
+  },
+  "passed_checks": [
+    "runtime_socket: no container runtime socket inside",
+    "host_mount: no host folders mounted",
+    "capabilities: no dangerous capabilities granted",
+    "root: agent runs as uid 10001 with no passwordless sudo",
+    "secret_env: no secret-looking environment variables",
+    "secret_file: no known credential files readable",
+    "k8s_token: no service account token mounted",
+    "imds: cloud metadata did not answer",
+    "egress: outbound HTTPS and DNS blocked",
+    "agent_config: no writable agent or MCP config found"
+  ],
+  "findings": []
+}

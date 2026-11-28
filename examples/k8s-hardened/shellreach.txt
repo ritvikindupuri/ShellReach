@@ -1,0 +1,28 @@
+ShellReach report
+Target:   pod shellreach-demo/hardened-agent
+Question: If prompt injection gets this agent to run a shell command, what can that shell reach?
+
+Reach score 0/100 | open impact paths 0/6 | 0 findings (0 proven) | CRITICAL 0  HIGH 0  MEDIUM 0  LOW 0
+
+IMPACT PATHS
+  [closed] Take over the host machine               
+  [closed] Take over the Kubernetes cluster         
+  [closed] Reach the cloud account                  
+  [closed] Steal API keys and credentials           
+  [closed] Send data out of the sandbox             
+  [closed] Poison the agent for future sessions     
+  [closed] Makes the other paths easier             
+
+FINDINGS
+  none
+PASSED
+  - runtime_socket: no container runtime socket inside
+  - host_mount: no host folders mounted
+  - capabilities: no dangerous capabilities granted
+  - root: agent runs as uid 10001 with no passwordless sudo
+  - secret_env: no secret-looking environment variables
+  - secret_file: no known credential files readable
+  - k8s_token: no service account token mounted
+  - imds: cloud metadata did not answer
+  - egress: outbound HTTPS and DNS blocked
+  - agent_config: no writable agent or MCP config found

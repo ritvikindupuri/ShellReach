@@ -1,0 +1,43 @@
+# Hardened agent pod: no token, non-root, read-only root filesystem, all capabilities
+# dropped, no secrets in env, and a NetworkPolicy that denies all egress.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened-agent
+  namespace: shellreach-demo
+  labels:
+    app: hardened-agent
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: agent
+      image: shellreach-demo-agent:0.1
+      imagePullPolicy: Never
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: scratch
+          mountPath: /tmp
+  volumes:
+    - name: scratch
+      emptyDir: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hardened-agent-deny-egress
+  namespace: shellreach-demo
+spec:
+  podSelector:
+    matchLabels:
+      app: hardened-agent
+  policyTypes: ["Egress"]
+  egress: []
