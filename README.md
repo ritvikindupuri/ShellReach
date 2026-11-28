@@ -63,7 +63,7 @@ Real recording of the tool, nothing mocked: the weak agent scores 54/100 with 5 
 <p align="center">
   <img src="docs/assets/architecture.png" alt="ShellReach architecture" width="100%">
 </p>
-<p align="center"><b>Figure 1. ShellReach: the Grok Bot decides when and what to scan, the engine runs harmless tests inside the agent's sandbox, and the bot turns the result into a plain-English alert</b></p>
+<p align="center"><b>Figure 2. ShellReach: the Grok Bot decides when and what to scan, the engine runs harmless tests inside the agent's sandbox, and the bot turns the result into a plain-English alert</b></p>
 
 1. **Triggers.** The owner asks in chat, the daily routine fires, or a new agent image or pod spec appears in the watched registry or repo.
 2. **Grok Bot.** The bot picks the target and the right mode, following the `agent-sandbox-audit` skill, and loads that target's accepted baseline.
