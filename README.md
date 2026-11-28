@@ -32,6 +32,15 @@ It comes in two parts:
 
 **Demo result.** A typical "quick start" coding agent container (Docker socket mounted, home folder mounted, OpenAI, Anthropic and AWS keys in its environment, running as root, open internet) scored **54/100 with 5 of 6 impact paths open and 10 proven findings, 2 of them critical**. The same agent image run hardened scored **0/100 with 0 findings**. In Kubernetes, a weak agent pod's token could read Secrets and exec into other pods (proven with a dry-run create). The hardened pod closed all 11 findings. Full results: [docs/DEMO-REPORT.md](docs/DEMO-REPORT.md).
 
+## Demo Video
+
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="ShellReach demo: scanning a weak and a hardened AI agent container" width="100%"></a>
+</p>
+<p align="center"><b>Figure 1. ShellReach scanning a weak and a hardened agent container on a real Docker host. Click for the full-quality <a href="docs/demo.mp4">MP4 (110 s)</a>.</b></p>
+
+Real recording of the tool, nothing mocked: the weak agent scores 54/100 with 5 of 6 paths open and fails the CI gate (exit 2); the hardened one scores 0/100 and passes (exit 0). Re-record it with [`demo/record-demo.sh`](demo/record-demo.sh).
+
 ## Key Features
 
 **The bot**
