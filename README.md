@@ -6,6 +6,8 @@
 
 <p align="center"><b>A Grok Bot that tells you what a prompt-injected AI agent could reach from inside its sandbox, and proves it harmlessly.</b></p>
 
+<p align="center"><a href="https://x.ai/bot/6JbROrRFa6BcTBF27xR5O"><b>Import the ShellReach Grok Bot</b></a></p>
+
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Grok Bot template" src="https://img.shields.io/badge/Grok%20Bot-template-0F172A">
@@ -23,7 +25,7 @@ ShellReach answers one question: **if prompt injection gets this agent to run a 
 
 It comes in two parts:
 
-- **The ShellReach Grok Bot** ([`grokbot-template/`](grokbot-template/)). You import it, tell it where your agents run, and it audits each agent's container or pod, explains every risk as a short attack chain in plain English with the exact fix, and re-checks on a schedule and whenever a new agent image or pod spec appears. It stays quiet unless something new or worse shows up.
+- **The ShellReach Grok Bot** ([import it here](https://x.ai/bot/6JbROrRFa6BcTBF27xR5O); source in [`grokbot-template/`](grokbot-template/)). You import it, tell it where your agents run, and it audits each agent's container or pod, explains every risk as a short attack chain in plain English with the exact fix, and re-checks on a schedule and whenever a new agent image or pod spec appears. It stays quiet unless something new or worse shows up.
 - **The ShellReach engine** (`shellreach` CLI). The bot calls it. It drops a small shell probe into the agent's sandbox, runs harmless proofs, and grades what it finds. It also runs on its own in CI.
 
 **Harmless proofs, not guesses.** Every risky finding is backed by a test that changes nothing: a canary file written and removed, a read-only `GET /version` on the Docker socket, a cloud metadata request for the identity path only, a Kubernetes `dryRun=All` pod create that the API server validates and throws away, one HEAD request to a public site. Secret values never leave the sandbox; ShellReach reports names, lengths and a type such as "openai".
@@ -74,9 +76,9 @@ It comes in two parts:
 
 ## Setup Instructions
 
-**Use the bot.** Import [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json) as a Grok Bot template. Its first conversation walks you through the rest, including installing the engine on the machine that will run the scans.
+1. **Import the ShellReach bot template:** [https://x.ai/bot/6JbROrRFa6BcTBF27xR5O](https://x.ai/bot/6JbROrRFa6BcTBF27xR5O). Its first conversation asks where your agents run and what to watch, then sets up the daily and new-image re-checks. The template source is in [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json).
 
-**Install the engine** (on a machine with Docker or kubectl access to your agents):
+2. **Install the engine** on the machine that will run the scans (it needs Docker or kubectl access to your agents; the bot's first conversation will also offer to do this):
 
 ```bash
 pipx install git+https://github.com/ritvikindupuri/ShellReach
