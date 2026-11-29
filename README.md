@@ -56,7 +56,7 @@ A recorded demo of a typical "quick start" coding agent container (Docker socket
 ## System architecture
 
 <p align="center">
-  <img src="docs/assets/architecture.png" alt="How ShellReach works" width="900">
+  <img src="docs/assets/architecture-v2.png" alt="How ShellReach works" width="900">
 </p>
 
 1. **You** name the computers, clusters, containers, pods or images your agents run in, and approve any fix one at a time.
@@ -136,8 +136,8 @@ After editing a skill or the instructions, rebuild the JSON with `python3 grokbo
 | `shellreach/` | The engine: CLI, probe, analyzer and reports. |
 | `docs/TECHNICAL.md` | Engine internals, the probe protocol, grading rules and the bot design. |
 | `docs/DEMO-REPORT.md` | Full weak vs hardened demo results. |
-| `docs/assets/logo.png` | The ShellReach logo used above. |
-| `docs/assets/architecture.svg`, `docs/assets/architecture.png` | The figure above. |
+| `docs/assets/logo.png` | The ShellReach icon used above: an orange hexagon. |
+| `docs/assets/architecture-v2.svg`, `docs/assets/architecture-v2.png` | The figure above. |
 | `demo/` | Scripts to rebuild and re-record the demo. |
 | `examples/` | Saved reports from the demo runs. |
 

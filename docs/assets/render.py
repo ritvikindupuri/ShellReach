@@ -1,6 +1,7 @@
-"""Render the ShellReach logo and architecture diagram (docs/assets/*.png).
+"""Render the ShellReach architecture diagram (docs/assets/architecture-v2.png).
 
-Requires cairosvg. Docker, Kubernetes and GitHub icons: Simple Icons (CC0)."""
+Requires cairosvg. Docker, Kubernetes and GitHub icons: Simple Icons (CC0).
+The header logo is docs/assets/logo.png (the orange hexagon); this script does not overwrite it."""
 
 import os
 import re
@@ -52,6 +53,18 @@ def brand_icon(name: str) -> str:
 
 def gi(name: str) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{GENERIC[name]}</svg>'
+
+
+def bot_icon() -> str:
+    """The orange hexagon logo, as an SVG image wrapper for the card renderer."""
+    import base64
+    raw = open(os.path.join(HERE, "logo.png"), "rb").read()
+    b64 = base64.b64encode(raw).decode()
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
+        f'<image href="data:image/png;base64,{b64}" width="512" height="512"/>'
+        "</svg>"
+    )
 
 
 W, H = 1990, 1110
@@ -111,7 +124,7 @@ def diagram() -> str:
         ("chat", gi("chat"), "Owner chat", "audit this agent", {}),
         ("sched", gi("clock"), "Schedule", "daily re-check", {}),
         ("image", gi("box"), "New image", "or pod spec", {}),
-        ("bot", gi("bot"), "ShellReach bot", "audit skill", {}),
+        ("bot", bot_icon(), "ShellReach bot", "audit skill", {}),
         ("base", gi("db"), "Baseline", "per target", {}),
         ("cli", gi("term"), "shellreach CLI", "scan, spec, diff", {}),
         ("spec", gi("file"), "Spec checker", "compose, K8s YAML", {}),
@@ -142,7 +155,6 @@ def diagram() -> str:
 
 if __name__ == "__main__":
     svg = diagram()
-    open(os.path.join(HERE, "architecture.svg"), "w").write(svg)
-    cairosvg.svg2png(bytestring=svg.encode(), write_to=os.path.join(HERE, "architecture.png"), output_width=W * 2, output_height=H * 2)
-    cairosvg.svg2png(bytestring=open(os.path.join(HERE, "logo.svg")).read().encode(), write_to=os.path.join(HERE, "logo.png"), output_width=512, output_height=512)
+    open(os.path.join(HERE, "architecture-v2.svg"), "w").write(svg)
+    cairosvg.svg2png(bytestring=svg.encode(), write_to=os.path.join(HERE, "architecture-v2.png"), output_width=W * 2, output_height=H * 2)
     print("rendered")
