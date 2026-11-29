@@ -16,7 +16,7 @@
 
 ## Overview
 
-ShellReach is a Grok Bot that audits the sandboxes AI agents run in: coding agents, MCP servers, browser agents, and any container or Kubernetes pod that lets a model run shell commands. It answers one question, in plain English: **if prompt injection gets this agent to run a shell command, what can that shell reach?** This repo is the recipe: open the [Bot template link](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) once a ShellReach-specific share link is published (that placeholder is not a live import URL), or create the bot by hand from [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json).
+ShellReach is a Grok Bot that audits the sandboxes AI agents run in: coding agents, MCP servers, browser agents, and any container or Kubernetes pod that lets a model run shell commands. It answers one question, in plain English: **if prompt injection gets this agent to run a shell command, what can that shell reach?** This repo is the recipe: open the [Bot template link](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) and import the bot, or create the bot by hand from [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json).
 
 The bot calls the **ShellReach engine** (`shellreach` CLI) in this repo. The engine drops a small shell probe into the agent's sandbox, runs harmless proofs, and grades what it finds. The CLI also runs on its own in CI.
 
@@ -84,7 +84,7 @@ You need a Grok Bot account. Install the engine on the machine that will run the
 
 ### 1. Get the bot
 
-Open the [ShellReach Bot template](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) once that share link is published. Until then, build the bot by hand from the recipe below. The getting-started skill runs on the first chat.
+Open the [ShellReach Bot template](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) and import the bot. You can also build it by hand from the recipe below. The getting-started skill runs on the first chat.
 
 ### 2. Name your agents
 
