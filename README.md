@@ -11,12 +11,12 @@
   <img alt="Docker and Kubernetes" src="https://img.shields.io/badge/Docker%20%2B%20Kubernetes-containers%20and%20pods-444">
   <img alt="Harmless proofs" src="https://img.shields.io/badge/Harmless-proofs-444">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-2a2a2a">
-  <a href="SHELLREACH_TEMPLATE_LINK"><img alt="Get the bot" src="https://img.shields.io/badge/Get%20the%20bot-x.ai-444"></a>
+  <a href="https://x.ai/bot/KryF6MN12GMEYOugtbiCI"><img alt="Get the bot" src="https://img.shields.io/badge/Get%20the%20bot-x.ai-444"></a>
 </p>
 
 ## Overview
 
-ShellReach is a Grok Bot that audits the sandboxes AI agents run in: coding agents, MCP servers, browser agents, and any container or Kubernetes pod that lets a model run shell commands. It answers one question, in plain English: **if prompt injection gets this agent to run a shell command, what can that shell reach?** This repo is the recipe: open the [Bot template link](SHELLREACH_TEMPLATE_LINK) once a ShellReach-specific share link is published (that placeholder is not a live import URL), or create the bot by hand from [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json).
+ShellReach is a Grok Bot that audits the sandboxes AI agents run in: coding agents, MCP servers, browser agents, and any container or Kubernetes pod that lets a model run shell commands. It answers one question, in plain English: **if prompt injection gets this agent to run a shell command, what can that shell reach?** This repo is the recipe: open the [Bot template link](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) once a ShellReach-specific share link is published (that placeholder is not a live import URL), or create the bot by hand from [`grokbot-template/shellreach-template.json`](grokbot-template/shellreach-template.json).
 
 The bot calls the **ShellReach engine** (`shellreach` CLI) in this repo. The engine drops a small shell probe into the agent's sandbox, runs harmless proofs, and grades what it finds. The CLI also runs on its own in CI.
 
@@ -84,7 +84,7 @@ You need a Grok Bot account. Install the engine on the machine that will run the
 
 ### 1. Get the bot
 
-Open the [ShellReach Bot template](SHELLREACH_TEMPLATE_LINK) once that share link is published. Until then, build the bot by hand from the recipe below. The getting-started skill runs on the first chat.
+Open the [ShellReach Bot template](https://x.ai/bot/KryF6MN12GMEYOugtbiCI) once that share link is published. Until then, build the bot by hand from the recipe below. The getting-started skill runs on the first chat.
 
 ### 2. Name your agents
 
