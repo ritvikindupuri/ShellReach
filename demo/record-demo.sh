@@ -83,7 +83,7 @@ sleep 14
 # (f) end card
 card 4 "   ${B}${C}ShellReach${Z}" "" \
   "   ${B}github.com/ritvikindupuri/ShellReach${Z}" "" \
-  "   Import the Grok Bot: ${B}x.ai/bot/6JbROrRFa6BcTBF27xR5O${Z}" \
+  "   Import the Grok Bot: ${B}x.ai/bot/KryF6MN12GMEYOugtbiCI${Z}" \
   "   Install the engine:  ${B}pipx install git+https://github.com/ritvikindupuri/ShellReach${Z}" "" \
   "   ${D}Weak agent: score 54/100, 5 of 6 paths open.  Hardened: 0/100, 0 open.${Z}"
 sleep 8
