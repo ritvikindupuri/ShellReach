@@ -134,7 +134,7 @@ After editing a skill or the instructions, rebuild the JSON with `python3 grokbo
 | `grokbot-template/routines/scheduled-recheck.md` | Daily re-check; messages only on new or worse findings. |
 | `grokbot-template/routines/new-agent-image-recheck.md` | Re-check when a new agent image or pod spec appears. |
 | `shellreach/` | The engine: CLI, probe, analyzer and reports. |
-| `docs/TECHNICAL.md` | Engine internals, the probe protocol, grading rules and the bot design. |
+| `docs/ShellReach_Technical_Documentation.pdf` | Technical documentation: engine internals, the probe protocol, grading rules and the bot design. |
 | `docs/DEMO-REPORT.md` | Full weak vs hardened demo results. |
 | `docs/assets/logo.png` | The ShellReach icon used above: an orange hexagon. |
 | `docs/assets/architecture-v2.svg`, `docs/assets/architecture-v2.png` | The figure above. |
